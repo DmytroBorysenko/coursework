@@ -1,0 +1,25 @@
+# ===== BACKEND =====
+backend/**/bin/
+backend/**/obj/
+backend/**/*.user
+backend/**/.vs/
+
+# Секрети — НІКОЛИ не пушити!
+backend/**/appsettings.Development.json
+backend/**/appsettings.Production.json
+
+# ===== FRONTEND =====
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+
+# ===== CLAUDE CODE =====
+.claude/
+
+# ===== IDE =====
+.vs/
+.vscode/
+.idea/
+*.suo
+.DS_Store
+Thumbs.db
