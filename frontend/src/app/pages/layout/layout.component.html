@@ -1,0 +1,28 @@
+<div class="app-layout">
+
+  <!-- Мобільний хедер -->
+  <header class="mobile-header">
+    <button class="mobile-header__hamburger" (click)="openSidebar()">
+      <span class="material-icons-round">menu</span>
+    </button>
+    <div class="mobile-header__logo">
+      <span class="material-icons-round">style</span>
+      <span>CardManager</span>
+    </div>
+  </header>
+
+  <!-- Overlay (тільки мобільна) -->
+  @if (isSidebarOpen()) {
+    <div class="sidebar-overlay" (click)="closeSidebar()"></div>
+  }
+
+  <app-sidebar
+    [isOpen]="isSidebarOpen()"
+    (closeRequest)="closeSidebar()"
+  />
+
+  <main class="app-layout__content">
+    <router-outlet/>
+  </main>
+
+</div>

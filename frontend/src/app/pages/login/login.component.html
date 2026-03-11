@@ -1,0 +1,98 @@
+<div class="login-page">
+
+  <!-- Ліва панель -->
+  <div class="login-page__left">
+    <div class="login-page__left-content animate-fade-in-up">
+      <div class="login-page__logo">
+        <span class="material-icons-round">style</span>
+      </div>
+      <h1 class="login-page__headline">Welcome to<br>CardManager!</h1>
+      <p class="login-page__subtext">Manage your business contacts<br>easily and efficiently</p>
+      <div class="login-page__dots">
+        <span class="login-page__dot login-page__dot--active"></span>
+        <span class="login-page__dot"></span>
+        <span class="login-page__dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Права панель -->
+  <div class="login-page__right">
+    <div class="login-page__card animate-scale-in">
+
+      <div class="login-page__card-header">
+        <h2>Sign In</h2>
+        <p class="text-secondary">Введіть дані свого акаунту</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-page__form" novalidate>
+
+        <!-- Email -->
+        <div class="form-field">
+          <label for="email">Email</label>
+          <div class="input-wrapper" [class.input-wrapper--error]="isFieldInvalid('email')">
+            <span class="material-icons-round input-icon">mail_outline</span>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          @if (isFieldInvalid('email')) {
+            <span class="field-error">Введіть коректний email</span>
+          }
+        </div>
+
+        <!-- Password -->
+        <div class="form-field">
+          <label for="password">Пароль</label>
+          <div class="input-wrapper" [class.input-wrapper--error]="isFieldInvalid('password')">
+            <span class="material-icons-round input-icon">lock_outline</span>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+            <button type="button" class="input-toggle" (click)="togglePassword()">
+              <span class="material-icons-round">
+                {{ showPassword() ? 'visibility_off' : 'visibility' }}
+              </span>
+            </button>
+          </div>
+          @if (isFieldInvalid('password')) {
+            <span class="field-error">Мінімум 6 символів</span>
+          }
+        </div>
+
+        <!-- Загальна помилка -->
+        @if (errorMessage()) {
+          <div class="login-page__error animate-fade-in">
+            <span class="material-icons-round">error_outline</span>
+            {{ errorMessage() }}
+          </div>
+        }
+
+        <!-- Кнопка -->
+        <button
+          type="submit"
+          class="btn btn--primary btn--full btn--lg"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Вхід...
+          } @else {
+            <span class="material-icons-round">login</span>
+            Sign In
+          }
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+</div>

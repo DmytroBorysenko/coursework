@@ -1,0 +1,90 @@
+$sidebar-width: 260px;
+$mobile-header-height: 60px;
+$breakpoint: 768px;
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+
+  &__content {
+    margin-left: $sidebar-width;
+    flex: 1;
+    padding: var(--space-xl);
+    background: var(--color-bg);
+    min-height: 100vh;
+
+    @media (max-width: $breakpoint) {
+      margin-left: 0;
+      padding: var(--space-md);
+      padding-top: calc(#{$mobile-header-height} + var(--space-md));
+    }
+  }
+}
+
+// ── Мобільний хедер ───────────────────────────────────────
+.mobile-header {
+  display: none;
+
+  @media (max-width: $breakpoint) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: $mobile-header-height;
+    background: var(--color-sidebar);
+    padding: 0 var(--space-md);
+    z-index: 99;
+    box-shadow: var(--shadow-md);
+  }
+
+  &__hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    padding: var(--space-xs);
+    border-radius: var(--radius-sm);
+    transition: background 0.15s;
+
+    &:hover {
+      background: var(--color-sidebar-hover);
+    }
+
+    .material-icons-round {
+      font-size: 24px;
+    }
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+
+    .material-icons-round {
+      font-size: 20px;
+      color: var(--color-primary);
+    }
+  }
+}
+
+// ── Overlay ───────────────────────────────────────────────
+.sidebar-overlay {
+  display: none;
+
+  @media (max-width: $breakpoint) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 101;
+    animation: fadeIn 0.2s ease;
+  }
+}

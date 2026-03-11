@@ -1,0 +1,78 @@
+<aside class="sidebar" [class.sidebar--open]="isOpen()">
+
+  <!-- Кнопка закрити (тільки мобільна) -->
+  <button class="sidebar__close" (click)="onNavClick()">
+    <span class="material-icons-round">close</span>
+  </button>
+
+  <!-- Лого -->
+  <div class="sidebar__logo">
+    <div class="sidebar__logo-icon">
+      <span class="material-icons-round">style</span>
+    </div>
+    <span class="sidebar__logo-text">CardManager</span>
+  </div>
+
+  <div class="sidebar__divider"></div>
+
+  <!-- Навігація -->
+  <nav class="sidebar__nav">
+    <a
+      class="sidebar__nav-item"
+      routerLink="/business-cards"
+      routerLinkActive="sidebar__nav-item--active"
+      (click)="onNavClick()"
+    >
+      <span class="material-icons-round">badge</span>
+      <span>Візитки</span>
+    </a>
+
+    @if (isAdmin()) {
+      <a
+        class="sidebar__nav-item"
+        routerLink="/users"
+        routerLinkActive="sidebar__nav-item--active"
+        (click)="onNavClick()"
+      >
+        <span class="material-icons-round">group</span>
+        <span>Користувачі</span>
+        <span class="sidebar__nav-badge">Admin</span>
+      </a>
+    }
+  </nav>
+
+  <!-- Нижня секція -->
+  <div class="sidebar__bottom">
+    <div class="sidebar__divider"></div>
+
+    @if (currentUser(); as user) {
+      <div class="sidebar__user">
+        @if (user.avatarUrl) {
+          <img class="sidebar__avatar" [src]="user.avatarUrl" [alt]="userInitials()" />
+        } @else {
+          <div class="sidebar__avatar sidebar__avatar--initials">{{ userInitials() }}</div>
+        }
+        <div class="sidebar__user-info">
+          <span class="sidebar__user-name">{{ user.firstName }} {{ user.lastName }}</span>
+          <span class="sidebar__user-role">{{ user.role }}</span>
+        </div>
+      </div>
+    }
+
+    <a
+      class="sidebar__nav-item"
+      routerLink="/profile"
+      routerLinkActive="sidebar__nav-item--active"
+      (click)="onNavClick()"
+    >
+      <span class="material-icons-round">settings</span>
+      <span>Профіль</span>
+    </a>
+
+    <button class="sidebar__logout" (click)="onLogout()">
+      <span class="material-icons-round">logout</span>
+      <span>Вийти</span>
+    </button>
+  </div>
+
+</aside>
