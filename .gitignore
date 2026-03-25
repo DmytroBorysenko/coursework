@@ -5,6 +5,7 @@ backend/**/*.user
 backend/**/.vs/
 
 # Секрети — НІКОЛИ не пушити!
+backend/**/appsettings.json
 backend/**/appsettings.Development.json
 backend/**/appsettings.Production.json
 

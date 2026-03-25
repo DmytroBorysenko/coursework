@@ -18,6 +18,17 @@ function buildMockToken(user: IUser): string {
   return `${header}.${payload}.mock_signature`;
 }
 
+function _getAccountFromToken(authHeader: string | null) {
+  const token = (authHeader ?? '').replace('Bearer ', '');
+  try {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    return MOCK_ACCOUNTS.find(a => a.user.id === payload.sub) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export const mockAuthInterceptor: HttpInterceptorFn = (req, next) => {
   // POST /api/auth/login
   if (req.method === 'POST' && req.url.includes('/api/auth/login')) {
@@ -40,23 +51,36 @@ export const mockAuthInterceptor: HttpInterceptorFn = (req, next) => {
   }
 
   // GET /api/users/me
-  if (req.method === 'GET' && req.url.includes('/api/users/me')) {
-    const authHeader = req.headers.get('Authorization') ?? '';
-    const token = authHeader.replace('Bearer ', '');
+  if (req.method === 'GET' && req.url.endsWith('/api/users/me')) {
+    const account = _getAccountFromToken(req.headers.get('Authorization'));
+    if (!account) return throwError(() => new HttpErrorResponse({status: 401}));
+    return of(new HttpResponse({status: 200, body: account.user}));
+  }
 
-    try {
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const payload = JSON.parse(atob(base64));
-      const account = MOCK_ACCOUNTS.find(a => a.user.id === payload.sub);
+  // PUT /api/users/me — оновлення профілю
+  if (req.method === 'PUT' && req.url.endsWith('/api/users/me')) {
+    const account = _getAccountFromToken(req.headers.get('Authorization'));
+    if (!account) return throwError(() => new HttpErrorResponse({status: 401}));
 
-      if (account) {
-        return of(new HttpResponse({status: 200, body: account.user}));
-      }
-    } catch {
-      // невалідний токен — повернемо 401
+    const body = req.body as { firstName: string; lastName: string; phone: string | null };
+    account.user = {...account.user, ...body};
+    return of(new HttpResponse({status: 200, body: account.user}));
+  }
+
+  // PUT /api/users/me/password — зміна пароля
+  if (req.method === 'PUT' && req.url.includes('/api/users/me/password')) {
+    const account = _getAccountFromToken(req.headers.get('Authorization'));
+    if (!account) return throwError(() => new HttpErrorResponse({status: 401}));
+
+    const {currentPassword, newPassword} = req.body as { currentPassword: string; newPassword: string };
+    if (account.credentials.password !== currentPassword) {
+      return throwError(() => new HttpErrorResponse({
+        status: 400,
+        error: {message: 'Невірний поточний пароль'},
+      }));
     }
-
-    return throwError(() => new HttpErrorResponse({status: 401}));
+    account.credentials.password = newPassword;
+    return of(new HttpResponse({status: 200}));
   }
 
   return next(req);

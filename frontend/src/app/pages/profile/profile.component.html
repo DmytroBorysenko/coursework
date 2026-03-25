@@ -1,0 +1,168 @@
+@if (user(); as user) {
+  <div class="profile animate-fade-in-up">
+
+    <!-- Інфо картка -->
+    <div class="profile__hero">
+      <div class="profile__hero-bg"></div>
+      <div class="profile__hero-content">
+        <div class="profile__avatar-wrap">
+          @if (user.avatarUrl) {
+            <img class="profile__avatar" [src]="user.avatarUrl" [alt]="userInitials()"/>
+          } @else {
+            <div class="profile__avatar profile__avatar--initials">{{ userInitials() }}</div>
+          }
+        </div>
+        <div class="profile__hero-info">
+          <h2 class="profile__name">{{ user.firstName }} {{ user.lastName }}</h2>
+          <p class="profile__email">{{ user.email }}</p>
+          <div class="profile__hero-meta">
+          <span class="badge" [class.badge--admin]="user.role === 'Admin'" [class.badge--user]="user.role === 'User'">
+            {{ user.role }}
+          </span>
+            @if (user.phone) {
+              <span class="profile__phone">
+              <span class="material-icons-round">phone</span>
+                {{ user.phone }}
+            </span>
+            }
+            <span class="profile__since">
+            <span class="material-icons-round">calendar_today</span>
+            Учасник з {{ memberSince() }}
+          </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile__grid">
+
+      <!-- Форма редагування профілю -->
+      <div class="card">
+        <h3 class="profile__section-title">
+          <span class="material-icons-round">edit</span>
+          Редагувати профіль
+        </h3>
+
+        <form [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" novalidate>
+          <div class="profile__form-grid">
+            <div class="form-field">
+              <label>Ім'я</label>
+              <input formControlName="firstName" placeholder="Іван"
+                     [class.input--error]="isFieldInvalid(profileForm, 'firstName')"/>
+              @if (isFieldInvalid(profileForm, 'firstName')) {
+                <span class="field-error">Обов'язкове поле</span>
+              }
+            </div>
+            <div class="form-field">
+              <label>Прізвище</label>
+              <input formControlName="lastName" placeholder="Іваненко"
+                     [class.input--error]="isFieldInvalid(profileForm, 'lastName')"/>
+              @if (isFieldInvalid(profileForm, 'lastName')) {
+                <span class="field-error">Обов'язкове поле</span>
+              }
+            </div>
+          </div>
+
+          <div class="form-field mt-md">
+            <label>Телефон</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">phone</span>
+              <input formControlName="phone" placeholder="+380 (00) 000-00-00"/>
+            </div>
+          </div>
+
+          @if (profileError()) {
+            <div class="alert alert--error mt-md animate-fade-in">
+              <span class="material-icons-round">error_outline</span>{{ profileError() }}
+            </div>
+          }
+          @if (profileSuccess()) {
+            <div class="alert alert--success mt-md animate-fade-in">
+              <span class="material-icons-round">check_circle</span>Профіль збережено!
+            </div>
+          }
+
+          <div class="profile__form-actions">
+            <button type="submit" class="btn btn--primary" [disabled]="isSavingProfile()">
+              @if (isSavingProfile()) {
+                <span class="spinner spinner--sm"></span> Збереження...
+              } @else {
+                <span class="material-icons-round">save</span> Зберегти
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Зміна пароля -->
+      <div class="card">
+        <h3 class="profile__section-title">
+          <span class="material-icons-round">lock</span>
+          Змінити пароль
+        </h3>
+
+        <form [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" novalidate>
+          <div class="form-field">
+            <label>Поточний пароль</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">lock_outline</span>
+              <input
+                [type]="showCurrentPwd() ? 'text' : 'password'"
+                formControlName="currentPassword"
+                placeholder="••••••••"
+                [class.input--error]="isFieldInvalid(passwordForm, 'currentPassword')"
+              />
+              <button type="button" class="input-toggle" (click)="toggleCurrentPwd()">
+                <span class="material-icons-round">{{ showCurrentPwd() ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+            @if (isFieldInvalid(passwordForm, 'currentPassword')) {
+              <span class="field-error">Мінімум 6 символів</span>
+            }
+          </div>
+
+          <div class="form-field mt-md">
+            <label>Новий пароль</label>
+            <div class="input-icon-wrap">
+              <span class="material-icons-round input-icon">lock</span>
+              <input
+                [type]="showNewPwd() ? 'text' : 'password'"
+                formControlName="newPassword"
+                placeholder="••••••••"
+                [class.input--error]="isFieldInvalid(passwordForm, 'newPassword')"
+              />
+              <button type="button" class="input-toggle" (click)="toggleNewPwd()">
+                <span class="material-icons-round">{{ showNewPwd() ? 'visibility_off' : 'visibility' }}</span>
+              </button>
+            </div>
+            @if (isFieldInvalid(passwordForm, 'newPassword')) {
+              <span class="field-error">Мінімум 6 символів</span>
+            }
+          </div>
+
+          @if (passwordError()) {
+            <div class="alert alert--error mt-md animate-fade-in">
+              <span class="material-icons-round">error_outline</span>{{ passwordError() }}
+            </div>
+          }
+          @if (passwordSuccess()) {
+            <div class="alert alert--success mt-md animate-fade-in">
+              <span class="material-icons-round">check_circle</span>Пароль змінено!
+            </div>
+          }
+
+          <div class="profile__form-actions">
+            <button type="submit" class="btn btn--primary" [disabled]="isSavingPassword()">
+              @if (isSavingPassword()) {
+                <span class="spinner spinner--sm"></span> Збереження...
+              } @else {
+                <span class="material-icons-round">key</span> Змінити пароль
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+}
